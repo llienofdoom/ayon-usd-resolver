@@ -27,3 +27,4 @@ tests/testVenv/
 
 hfs*
 /**DS_Store
+__pycache__

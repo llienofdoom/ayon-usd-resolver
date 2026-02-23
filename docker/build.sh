@@ -50,6 +50,14 @@ if [[ -f "${HFS}/houdini_setup_bash" ]]; then
     set -eu
 fi
 
+# Force OpenSSL 3 for the Docker build.
+# Houdini 20.5+ ships OpenSSL 3 and cpp-httplib requires it.
+# NOTE: cmake_compile() in Project.py ignores the CMakeArgs parameter,
+# so we inject this via a CMAKE_TOOLCHAIN_FILE instead.
+_cmake_init="$(mktemp /tmp/cmake_init_XXXXXX.cmake)"
+echo 'set(USE_OPENSSL3 ON CACHE BOOL "Build against OpenSSL 3.x" FORCE)' > "${_cmake_init}"
+export CMAKE_TOOLCHAIN_FILE="${_cmake_init}"
+
 # Initialize git submodules
 echo "Initializing git submodules..."
 git submodule update --init --recursive
